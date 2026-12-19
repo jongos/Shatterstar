@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-19T07:08:11.064Z",
+  "capturedAt": "2026-12-19T07:11:11.251Z",
   "browser": "159.0.8154.58",
   "playwright": "1.62.1",
   "fullPage": true,
@@ -81,13 +81,13 @@
     }
   ],
   "sha256": {
-    "docs/index.html": "901cb3acf0d695f9d7317ed21a0c0511b9eca576cead99c7a2860fddec8871d2",
-    "docs/style.css": "d97870f117f77f4b246ddfc83f2be83c838082e9cbebd274cafbd027ccde84ba",
+    "docs/index.html": "ac4d1e386ca8f2bbec14a2559587d963ddf28389a1ec44abb2bccb3a89804244",
+    "docs/style.css": "019efde0946ebe520cba592e3f6f832568e9e1f4aede4363cc0782ad2d4dee9c",
     "docs/illustration.svg": "c0ec5a7c07d3a37076bbd1346b2fc9b1669c260456ea0d52b1602438ba889b8b",
     "docs/fonts/inter.woff2": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
     "docs/fonts/league.woff2": "db32567c13d70986cb8c6c93e932794eb77900e36d4711e794078b0cd6218551",
-    "docs/previews/desktop.jpg": "f0742a84a4ff2a0046bbc1a34c63eb6fec79ef3d5a3c33408c256aea2f93183a",
-    "docs/previews/mobile.jpg": "f9cb85e3c22c9b83a3f4afdb11a123ce0d0d487a7a92d1528510a86cc69a216d",
+    "docs/previews/desktop.jpg": "a3c5112f52d0c2b243655f72251b2a273ca840acf05a4ce1b7f7b95087fa6252",
+    "docs/previews/mobile.jpg": "5740e521e5978f7bbd7bed1672b745fd31338eccca7198cb4a316c0be8d15e1c",
     "scripts/check-browser.cjs": "9d114e74d031bd13cf9ee18e502094378a7256533cd75a13386677aa3b291883"
   }
 }

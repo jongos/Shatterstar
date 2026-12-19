@@ -2,11 +2,11 @@
 
 [Return to the project overview](README.md). Setup, research and supporting detail are retained below.
 
-![Shatterstar — Remove the Burden. Preserve the Job.](docs/readme-banner.svg)
+![Shatterstar — Keep the Goal. Lose the Waste.](docs/readme-banner.svg)
 
 # Shatterstar
 
-Draft agent skill for evidence-backed product and interface simplification. For product managers, designers and engineers considering what to remove, combine, hide or defer while protecting important user jobs.
+Agent skill for reviewing product complexity and the resources an implementation needs. For product managers, designers and engineers considering what to remove, combine, hide or defer while protecting important user jobs.
 
 Use [shatterstar-product-simplification](skills/shatterstar-product-simplification/SKILL.md) with task descriptions, interface artifacts, dependencies and whatever research or usage evidence exists. Analytics are optional; unknowns stay explicit.
 
@@ -22,7 +22,7 @@ See the [fictional worked example](skills/shatterstar-product-simplification/ref
 
 The package is `skills/shatterstar-product-simplification/`. Copy the whole folder, including `references/`; copying only `SKILL.md` breaks its supporting links. No application build or API key is required.
 
-For Codex, install into the target project's `.agents/skills/` directory. From this checkout, run the following in PowerShell, replacing the target path:
+For Codex, install into the target project's `.agents/skills/` directory. For an extracted release ZIP, use ./shatterstar-product-simplification as the copy source. From the repository checkout, run the following in PowerShell, replacing the target path:
 
 ```powershell
 $targetProject = 'C:\path\to\your-project'

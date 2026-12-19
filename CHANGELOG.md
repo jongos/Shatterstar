@@ -6,17 +6,17 @@ Validate the checkout in place and use compact synthetic regression inputs. Reje
 
 ## v0.1.0 - 2026-10-30
 
-First packaged release: product simplification, agent resource review, storage-lifecycle guidance and portable validation. Distinct app-collection design with subtle star accents, GitHub Pages and a complete skill ZIP. License terms unchanged.
+First packaged release: product simplification, agent resource review, storage-lifecycle guidance and portable validation. Distinct app-collection design with subtle star accents, GitHub Pages and a complete skill ZIP. The v0.1.0 package shipped without a project license.
 
-## Unreleased - Storage lifecycle
+### Storage lifecycle
 
 Added task artifact guidance covering retention categories, reuse, databases, migrations, cloud placeholders and authorized cleanup receipts. Regression tests now require a bounded external artifact root and task ID, record provenance/results, and emit exact-file cleanup proposals without deletion.
 
-## Unreleased - Agent resource review (2026-10-30)
+### Agent resource review (2026-10-30)
 
 Extended the skill to challenge agent implementation complexity, dependencies, disk and memory costs before costly execution. Added alternative comparisons, resource limits, artifact lifetimes and illustrative evaluation cases. Preserves review-only scope and required functionality, isolation and recovery. Local documentation and structural validation only; no measured agent-efficiency claim.
 
-## Unreleased - Local maintenance review (2026-10-24)
+### Local maintenance review (2026-10-24)
 
 **Changed:** Added project-scoped Codex installation instructions and explicit compatibility limits. Clarified W3C source guidance versus Shatterstar’s derived rare-action check, and included Nielsen’s disclosure-depth guidance. Corrected unrelated/plural wording in historical changelog entries. Regenerated desktop/mobile previews from the current page.
 
