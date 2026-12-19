@@ -1,7 +1,7 @@
 """Exercise complete validator subprocesses without modifying the checkout."""
 import json
 from pathlib import Path
-import shutil
+import re
 import subprocess
 import sys
 import argparse
@@ -15,19 +15,23 @@ parser.add_argument('--artifact-root', type=Path, required=True,
 parser.add_argument('--task-id', required=True)
 parser.add_argument('--budget-bytes', type=int, default=20_000_000)
 args = parser.parse_args()
-if not __import__('re').fullmatch(r'[a-zA-Z0-9_-]{1,80}', args.task_id):
+if not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}', args.task_id):
     parser.error('task-id must contain 1-80 letters, digits, underscores or hyphens')
 base = args.artifact_root.resolve()
-if base == root or root in base.parents:
+if base == root or root in base.parents or base in root.parents:
     parser.error('artifact-root must be outside the source tree')
 if args.budget_bytes <= 0:
     parser.error('budget-bytes must be positive')
 # Refuse links/junctions rather than following them in measurement or copying.
+def scan_error(error):
+    raise error
+
+
 def files(folder):
     result = []
     if not folder.exists():
         return result
-    for current, dirs, names in os.walk(folder, followlinks=False):
+    for current, dirs, names in os.walk(folder, followlinks=False, onerror=scan_error):
         for name in dirs + names:
             path = Path(current) / name
             if path.is_symlink() or getattr(path, 'is_junction', lambda: False)():
@@ -35,14 +39,33 @@ def files(folder):
         result.extend(Path(current) / name for name in names)
     return result
 
-sources = [p for name in ('docs', 'skills', 'scripts') for p in files(root / name)]
-sources += list(root.glob('*.md'))
+sys.dont_write_bytecode = True
+from validate import PREVIEW_FILES
+
+# Validate real release evidence once. Exercise mutations only on tiny stand-ins.
+validator = root / 'scripts/validate.py'
+subprocess.run([sys.executable, '-B', str(validator)], check=True)
+inputs = {name: b'sample\n' for name in PREVIEW_FILES}
+inputs['docs/index.html'] = b'<h1>Example</h1>\n'
+inputs['docs/style.css'] = b'body {}\n'
+inputs['docs/previews/desktop.jpg'] = b'binary\r\nfixture'
+manifest_path = 'docs/previews/manifest.json'
+inputs[manifest_path] = json.dumps({'sha256': {
+    name: hashlib.sha256(data).hexdigest() for name, data in inputs.items()
+}}).encode()
+inputs['skills/shatterstar-product-simplification/SKILL.md'] = (
+    b'---\nname: shatterstar-product-simplification\ndescription: Synthetic check\n---\n')
+inputs['scripts/validate.py'] = validator.read_bytes()
+sources = [validator, Path(__file__).resolve()]
 baseline = sum(p.stat().st_size for p in files(base))
-planned = sum(p.stat().st_size for p in sources)
+planned = sum(map(len, inputs.values()))
 # Reserve space for register/review and temporary mutation growth.
-reserve = max(65536, len(sources) * 2048)
+reserve = max(65536, len(inputs) * 2048)
 if baseline + planned + reserve > args.budget_bytes:
     parser.error(f'Budget exceeded before generation: baseline={baseline}, fixture={planned}, reserve={reserve}, limit={args.budget_bytes}')
+revision = None
+if (root / '.git').exists():
+    revision = subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
 base.mkdir(parents=True, exist_ok=True)
 task = base / args.task_id
 # Exclusive creation prevents overwriting user edits or accumulating reruns silently.
@@ -67,40 +90,45 @@ def record(status):
     evidence = [dict(path=str(p), purpose=purpose, category='review-evidence', task=args.task_id,
                     retention='Preserve through owner review') for p, purpose in
                 [(register, 'Artifact register and validation results'), (review, 'Exact-file cleanup proposal; not authorization')]]
-    payload = dict(status=status, task=args.task_id, sourceRoot=str(root),
-        sourceRevision=subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip(),
+    payload = dict(status=status, fixtureKind='synthetic', task=args.task_id, sourceRoot=str(root),
+        sourceRevision=revision,
         sourceHashes={str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
         command=sys.argv, baselineBytes=baseline, budgetBytes=args.budget_bytes,
         results=results, artifacts=entries, evidence=evidence)
-    register.write_text(json.dumps(payload, indent=2), encoding='utf-8')
     review.write_text(json.dumps(dict(deletionAuthorized=False, candidates=[dict(
         **entry, dependencyStatus='Isolated test copy; external references and user edits require recheck',
         unresolved=['Owner approval', 'Revalidate identity and preservation before removal']) for entry in entries],
         preservedEvidence=evidence), indent=2), encoding='utf-8')
-    measured = sum(p.stat().st_size for p in files(base))
-    payload.update(retainedRootBytes=measured, netLogicalGrowthBytes=measured-baseline,
-                   allocatedBytes=None, measurementScope='Logical bytes under artifact root; not a peak or allocated-space measurement')
-    register.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+    other = sum(p.stat().st_size for p in files(base) if p != register)
+    measured = other
+    while True:
+        payload.update(retainedRootBytes=measured, netLogicalGrowthBytes=measured-baseline,
+                       allocatedBytes=None, measurementScope='Logical bytes under artifact root')
+        encoded = json.dumps(payload, indent=2).encode()
+        if measured == other + len(encoded):
+            break
+        measured = other + len(encoded)
+    register.write_bytes(encoded)
     if measured > args.budget_bytes:
         raise RuntimeError('Measured artifact budget exceeded; stop and review, no automatic cleanup')
 
 record('started')
 status = 'failed-or-interrupted'
 try:
-    for name in ('docs', 'skills', 'scripts'):
-        shutil.copytree(root / name, target / name)
-    for path in root.glob('*.md'):
-        shutil.copy2(path, target / path.name)
-    manifest = json.loads((target / 'docs/previews/manifest.json').read_text())
+    for name, data in inputs.items():
+        path = target / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
 
-    def run(expected):
+    def run(expected, message=''):
         result = subprocess.run([sys.executable, str(target / 'scripts/validate.py')], capture_output=True, text=True)
         results.append(dict(expectedExit=expected, actualExit=result.returncode, output=result.stdout[-8192:], error=result.stderr[-8192:]))
-        assert result.returncode == expected, result.stdout + result.stderr
+        if result.returncode != expected or message not in result.stdout:
+            raise AssertionError(result.stdout + result.stderr)
         return result.stdout
 
     for ending in (b'\n', b'\r\n'):
-        for name in manifest['sha256']:
+        for name in PREVIEW_FILES:
             path = target / name
             if path.suffix in ('.html', '.css', '.svg', '.cjs'):
                 path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', ending))
@@ -108,13 +136,18 @@ try:
     page = target / 'docs/index.html'
     original = page.read_bytes()
     page.write_bytes(original + b'<!-- actual content change -->')
-    assert 'Stale preview evidence: docs/index.html' in run(1)
+    run(1, 'Stale preview evidence: docs/index.html')
     page.write_bytes(original)
     picture = target / 'docs/previews/desktop.jpg'
-    picture.write_bytes(picture.read_bytes() + b'changed')
-    assert 'Stale preview evidence: docs/previews/desktop.jpg' in run(1)
-    print('PASS: LF, CRLF, changed text and binary; exit codes 0/1 verified')
-    print(f'Evidence retained at {target}')
+    picture.write_bytes(b'binary\nfixture')
+    run(1, 'Stale preview evidence: docs/previews/desktop.jpg')
+    picture.write_bytes(inputs['docs/previews/desktop.jpg'])
+    manifest = target / manifest_path
+    for invalid in (b'{"sha256": {}}', b'{'):
+        manifest.write_bytes(invalid)
+        run(1, 'Invalid or incomplete preview manifest')
+    manifest.write_bytes(inputs[manifest_path])
     status = 'passed'
 finally:
     record(status)
+print(f'PASS: {len(results)} synthetic checks. Evidence retained at {task}')

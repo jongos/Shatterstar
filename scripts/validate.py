@@ -4,11 +4,42 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import hashlib
+import os
 import json
 import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+PREVIEW_FILES = (
+    'docs/index.html', 'docs/style.css', 'docs/illustration.svg',
+    'docs/fonts/inter.woff2', 'docs/fonts/league.woff2',
+    'docs/previews/desktop.jpg', 'docs/previews/mobile.jpg', 'scripts/check-browser.cjs',
+)
+
+
+def manifest_hashes(path):
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        hashes = data.get('sha256') if isinstance(data, dict) else None
+        if isinstance(hashes, dict) and set(hashes) == set(PREVIEW_FILES):
+            if all(isinstance(v, str) and re.fullmatch('[a-f0-9]{64}', v) for v in hashes.values()):
+                return hashes
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def documents(root):
+    def raise_error(error):
+        raise error
+
+    for folder, dirs, names in os.walk(root, onerror=raise_error):
+        dirs[:] = sorted(d for d in dirs if d not in {'.git', 'node_modules', '.venv', '__pycache__'})
+        for name in sorted(names):
+            if name.endswith(('.md', '.html', '.css')):
+                yield Path(folder) / name
 
 
 class Page(HTMLParser):
@@ -51,11 +82,7 @@ def preview_hash(path):
 
 def validate(root=ROOT):
     errors, count = [], 0
-    for path in sorted(root.rglob('*')):
-        if '.git' in path.parts or not path.is_file():
-            continue
-        if path.suffix not in ('.md', '.html', '.css'):
-            continue
+    for path in documents(root):
         text = path.read_text(encoding='utf-8')
         refs = []
         if path.suffix == '.md':
@@ -84,7 +111,7 @@ def validate(root=ROOT):
                 if unquote(parsed.fragment) not in anchors(target):
                     errors.append(f'{path.name}: missing anchor {ref}')
     skill = root / 'skills/shatterstar-product-simplification/SKILL.md'
-    text = skill.read_text(encoding='utf-8')
+    text = skill.read_text(encoding='utf-8') if skill.is_file() else ''
     front = re.match(r'\A---\r?\n(.*?)\r?\n---', text, re.S)
     if not front or not re.search(r'^name: shatterstar-product-simplification$', front[1], re.M) or not re.search(r'^description: \S.+$', front[1], re.M):
         errors.append('Skill name/description front matter is missing or invalid')
@@ -92,9 +119,12 @@ def validate(root=ROOT):
     if not manifest.exists():
         errors.append('Preview manifest missing; run browser checks with --update-previews')
     else:
-        for name, expected in json.loads(manifest.read_text())['sha256'].items():
+        hashes = manifest_hashes(manifest)
+        if hashes is None:
+            errors.append('Invalid or incomplete preview manifest')
+        for name, expected in (hashes or {}).items():
             path = root / name
-            if not path.exists() or preview_hash(path) != expected:
+            if not path.is_file() or preview_hash(path) != expected:
                 errors.append(f'Stale preview evidence: {name}')
     return count, errors
 

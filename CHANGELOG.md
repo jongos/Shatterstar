@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.1 - 2026-12-19 — Validation and Storage
+
+Validate the checkout in place and use compact synthetic regression inputs. Reject incomplete preview inventories and malformed JSON. Keep negative tests active under optimized Python and include the completed register in storage totals.
+
 ## v0.1.0 - 2026-10-30
 
 First packaged release: product simplification, agent resource review, storage-lifecycle guidance and portable validation. Distinct app-collection design with subtle star accents, GitHub Pages and a complete skill ZIP. License terms unchanged.

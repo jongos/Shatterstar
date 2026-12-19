@@ -24,6 +24,10 @@ Prefer deterministic small synthetic database fixtures. Record schema/seed, requ
 
 For cloud-backed files, inspect metadata first. Distinguish logical bytes, allocated bytes, placeholders and hydrated content. Do not download placeholders just to inventory or hash them. Unknown allocation remains unknown. Reparse points and external consumers require explicit scope review.
 
+Choose the smallest fixture that exercises the failure. For example, validate the real site once in place, then test hash mismatches with tiny synthetic files. Keep real rendering and scale checks separate. Explain which claims the substitutes cannot support and when full inputs are essential.
+
+Check the final register against an independent count of retained files and logical bytes, including the register and review themselves. If traversal is incomplete, identify the gap and stop before admitting more output against an uncertain budget. Report measured growth across runs separately from projected savings.
+
 ## Completion review and authorized cleanup
 
 Produce an exact-file candidate list with sizes, purpose, retention reason, regeneration method, reference/dependency findings, preservation evidence and unresolved questions. Check code, docs, configuration, CI, installations, open processes, symlinks and known external consumers. No search result proves universal absence of consumers. Preserve user edits, immutable sources, required evidence and recovery history. File age, name, hashes and passing tests never authorize deletion.
