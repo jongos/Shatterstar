@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.0 - 2026-12-22 — Web App Architecture
+
+Add web app planning and audit guidance for tracing repeated work, comparing live and prepared reads, and verifying access, freshness and background costs.
+
 ## v0.1.1 - 2026-12-19 — Validation and Storage
 
 Validate the checkout in place and use compact synthetic regression inputs. Reject incomplete preview inventories and malformed JSON. Keep negative tests active under optimized Python and include the completed register in storage totals.

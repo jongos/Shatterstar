@@ -4,7 +4,7 @@
 
 **Keep the Goal. Lose the Waste.**
 
-[Live Site](https://jongos.github.io/Shatterstar/) · [Release v0.1.1](https://github.com/jongos/Shatterstar/releases/tag/v0.1.1)
+[Live Site](https://jongos.github.io/Shatterstar/) · [Release v0.2.0](https://github.com/jongos/Shatterstar/releases/tag/v0.2.0)
 
 Shatterstar is a review skill for AI agents. It helps teams simplify a product or implementation plan while preserving essential tasks, including rare actions like recovery.
 
@@ -22,7 +22,7 @@ You receive ranked proposals, task checks, tradeoffs and an experiment or rollba
 
 ## Install and Try It
 
-[Download the v0.1.1 skill ZIP](https://github.com/jongos/Shatterstar/releases/download/v0.1.1/shatterstar-product-simplification-v0.1.1.zip) and extract it. Keep the references folder alongside SKILL.md.
+[Download the v0.2.0 skill ZIP](https://github.com/jongos/Shatterstar/releases/download/v0.2.0/shatterstar-product-simplification-v0.2.0.zip) and extract it. Keep the references folder alongside SKILL.md.
 
 Follow the [installation instructions](REFERENCE.md#installation) to add the complete skill folder to your agent. Supply tasks, interface artifacts and whatever evidence exists. Analytics are optional.
 
@@ -39,6 +39,15 @@ Use $shatterstar-product-simplification to review our test plan.
 Can we reuse inputs or replace full copies with small fixtures?
 Estimate peak memory and retained disk usage. List what must be
 kept for recovery and review. Do not delete anything.
+```
+
+For a [web app architecture review](skills/shatterstar-product-simplification/references/web-app-architecture.md), start with one operation. For a new build, ask for the simplest design that meets the workload and a way to test it. For an existing app, try this prompt.
+
+```text
+Use $shatterstar-product-simplification to audit opening a project list twice.
+Trace what repeats from the database to the first usable screen. Compare a
+bounded query with preparing results ahead of time. How would a new project
+or revoked access change the answer? Report evidence and gaps only.
 ```
 
 [Agent resource examples](skills/shatterstar-product-simplification/references/agent-resource-review.md) · [Storage lifecycle](skills/shatterstar-product-simplification/references/storage-lifecycle.md) · [Explore the fictional proposal](skills/shatterstar-product-simplification/references/fictional-output-views.md) · [Research foundations](skills/shatterstar-product-simplification/references/research.md)

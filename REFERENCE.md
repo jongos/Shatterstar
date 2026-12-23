@@ -43,9 +43,13 @@ Compatibility status: the PowerShell copy procedure and installed file contents 
 
 The page uses original vector illustrations and locally bundled Inter and League Gothic fonts, with their notices in `docs/fonts/`. GitHub Pages serves docs from main.
 
-Previews regenerated for v0.1.1 from the current page; source hashes and browser details are recorded in [the preview manifest](docs/previews/manifest.json).
+Previews regenerated for v0.2.0 from the current page; source hashes and browser details are recorded in [the preview manifest](docs/previews/manifest.json).
 
 [Desktop preview](docs/previews/desktop.jpg) · [Mobile preview](docs/previews/mobile.jpg) · [Validation scope](docs/VALIDATION.md)
+
+## Web app architecture
+
+Use the [architecture review](skills/shatterstar-product-simplification/references/web-app-architecture.md) to plan one complete workflow or audit a running application. Compare repeated reads with rebuild costs and check freshness, permissions and rollback.
 
 ## Agent resource review
 

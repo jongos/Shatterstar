@@ -1,6 +1,6 @@
 ---
 name: shatterstar-product-simplification
-description: Assess evidence-backed removal, consolidation, hiding or deferral of product features and interface controls while preserving important tasks, accessibility and rare critical actions. Also challenge agent implementation plans for unnecessary complexity, storage, memory and compute costs. Use for deliberate simplification and resource reviews, not automatic redesign or cleanup.
+description: Assess evidence-backed removal, consolidation, hiding or deferral of product features and interface controls while preserving important tasks, accessibility and rare critical actions. Also challenge agent implementation plans for unnecessary complexity, storage, memory and compute costs. Plan lean web app architecture or audit existing web apps for repeated work, unsafe reuse and unbounded reads. Use for deliberate simplification and resource reviews, not automatic redesign or cleanup.
 ---
 
 # Shatterstar product simplification
@@ -8,6 +8,10 @@ description: Assess evidence-backed removal, consolidation, hiding or deferral o
 Make subtraction accountable to task coverage and evidence. Invoking this skill does not authorize deleting or editing implementation, changing configuration or running a live experiment.
 
 Apply this to navigation and dashboards, settings and advanced controls, onboarding and forms, administrative workflows or feature retirement. Preserve the job, not necessarily its existing surface. Compare remove, merge, hide and defer against a credible keep/clarify baseline; there is no reduction quota.
+
+## Choose the review
+
+For a new web app or an existing architecture audit, follow the [web app architecture review](references/web-app-architecture.md) and the resource checks below. For architecture alone, use the operation trace and decision record in that reference as the deliverable. Apply the feature subtraction and task matrix requirements when a proposal changes what users can do or find.
 
 ## Ground the assessment
 
